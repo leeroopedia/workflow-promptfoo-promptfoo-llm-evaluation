@@ -1,0 +1,87 @@
+# Assertion Types Demonstration
+#
+# Shows all the built-in assertion types available for grading LLM outputs.
+# Uses the echo provider so no API key is needed.
+#
+# Run with:
+#   python scripts/run_eval.py --config config/examples/assertion_types.yaml
+
+description: "Demonstration of assertion types"
+
+providers:
+  - echo
+
+prompts:
+  - "{{ input }}"
+
+tests:
+  - description: "Exact equality"
+    vars:
+      input: "hello world"
+    assert:
+      - type: contains
+        value: "hello world"
+
+  - description: "Case-insensitive contains"
+    vars:
+      input: "Hello World"
+    assert:
+      - type: icontains
+        value: "hello"
+
+  - description: "Not contains"
+    vars:
+      input: "This is a clean response"
+    assert:
+      - type: not-contains
+        value: "ERROR"
+
+  - description: "Regex match"
+    vars:
+      input: "The answer is 42."
+    assert:
+      - type: regex
+        value: "\\d+"
+
+  - description: "Starts with"
+    vars:
+      input: "[Echo] test message"
+    assert:
+      - type: starts-with
+        value: "[Echo]"
+
+  - description: 'JSON output - valid JSON embedded in output'
+    vars:
+      input: '{"name": "test", "value": 123}'
+    assert:
+      - type: contains-json
+
+  - description: "Multiple assertions with weights"
+    vars:
+      input: "Python is a programming language used for data science"
+    assert:
+      - type: contains
+        value: "Python"
+        weight: 2.0
+        metric: "topic_relevance"
+      - type: contains
+        value: "programming"
+        weight: 1.0
+        metric: "technical_accuracy"
+      - type: not-contains
+        value: "JavaScript"
+        weight: 0.5
+
+  - description: "Threshold-based pass"
+    vars:
+      input: "AI and ML are related fields"
+    threshold: 0.5
+    assert:
+      - type: contains
+        value: "AI"
+      - type: contains
+        value: "ML"
+      - type: contains
+        value: "deep learning"
+
+outputPath: assertion_results.json

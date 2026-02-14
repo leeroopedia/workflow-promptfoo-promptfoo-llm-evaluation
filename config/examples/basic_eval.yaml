@@ -1,0 +1,42 @@
+# Basic LLM Evaluation Configuration
+#
+# This example uses the built-in 'echo' provider (no API key required)
+# to demonstrate the evaluation workflow. Replace 'echo' with a real
+# provider like 'openai:gpt-4o-mini' for actual LLM evaluation.
+#
+# Run with:
+#   python scripts/run_eval.py --config config/examples/basic_eval.yaml
+
+description: "Basic evaluation demo with echo provider"
+
+providers:
+  - echo
+
+prompts:
+  - "Answer the following question concisely: {{ question }}"
+
+tests:
+  - description: "Capital of France"
+    vars:
+      question: "What is the capital of France?"
+    assert:
+      - type: contains
+        value: "capital of France"
+      - type: not-contains
+        value: "ERROR"
+
+  - description: "Python language"
+    vars:
+      question: "What programming language uses indentation for blocks?"
+    assert:
+      - type: contains
+        value: "indentation"
+
+  - description: "Simple math"
+    vars:
+      question: "What is 2 + 2?"
+    assert:
+      - type: contains
+        value: "2 + 2"
+
+outputPath: results.json

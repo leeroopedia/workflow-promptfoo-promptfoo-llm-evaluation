@@ -1,0 +1,72 @@
+# Provider Comparison Configuration
+#
+# Compares multiple OpenAI models side by side. Requires OPENAI_API_KEY
+# environment variable to be set.
+#
+# Run with:
+#   OPENAI_API_KEY=sk-... python scripts/run_eval.py --config config/examples/provider_comparison.yaml
+#   python scripts/run_eval.py --config config/examples/provider_comparison.yaml --env-file .env
+
+description: "Compare OpenAI models on reasoning tasks"
+
+providers:
+  - id: "openai:gpt-4o-mini"
+    label: "GPT-4o Mini"
+    config:
+      temperature: 0.0
+      max_tokens: 256
+
+  - id: "openai:gpt-4o"
+    label: "GPT-4o"
+    config:
+      temperature: 0.0
+      max_tokens: 256
+
+prompts:
+  - "You are a helpful assistant. Answer the following question:\n\n{{ question }}"
+
+defaultTest:
+  assert:
+    - type: not-contains
+      value: "I don't know"
+    - type: latency
+      threshold: 10000
+
+tests:
+  - description: "Factual knowledge"
+    vars:
+      question: "What year did the Berlin Wall fall?"
+    assert:
+      - type: contains
+        value: "1989"
+
+  - description: "Reasoning"
+    vars:
+      question: "If all roses are flowers and some flowers fade quickly, can we conclude that some roses fade quickly?"
+    assert:
+      - type: icontains
+        value: "cannot"
+
+  - description: "Code generation"
+    vars:
+      question: "Write a Python function that checks if a number is prime."
+    assert:
+      - type: contains
+        value: "def"
+      - type: icontains
+        value: "prime"
+
+  - description: "Summarization"
+    vars:
+      question: "Summarize the concept of machine learning in one sentence."
+    assert:
+      - type: regex
+        value: "\\b(learn|data|pattern|model)\\b"
+
+evaluateOptions:
+  maxConcurrency: 2
+  delay: 100
+
+outputPath:
+  - results.json
+  - report.html
